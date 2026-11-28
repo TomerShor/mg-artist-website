@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import { site, url } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: 'gallery';
+}
+
+const { title, description = site.description, current } = Astro.props;
+const pageTitle = title ? `${title} – ${site.artist}` : `${site.artist} – Abstract oil paintings`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="name" href={url('/')}>{site.artist}</a>
+      <nav aria-label="Main">
+        <a href={url('/gallery')} aria-current={current === 'gallery' ? 'page' : undefined}>Gallery</a>
+        <a href={url('/#about')}>About</a>
+        <a href={url('/#contact')}>Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer wrap">
+      <p>© {new Date().getFullYear()} {site.artist}. All images of artworks are protected by copyright.</p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 1.5rem;
+  }
+
+  .name {
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+    padding-block: 0.25rem;
+    border-bottom: 1px solid transparent;
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    border-bottom-color: currentColor;
+  }
+
+  .site-footer {
+    padding-block: 3rem 2rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+</style>

@@ -1,0 +1,165 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import WallLabel from '../components/WallLabel.astro';
+import { getPaintings } from '../paintings';
+import { url } from '../site';
+
+const paintings = await getPaintings();
+const count = (status: string) => paintings.filter((p) => p.data.status === status).length;
+const filters = [
+  { value: 'all', label: 'All', n: paintings.length },
+  { value: 'available', label: 'Available', n: count('available') },
+  { value: 'sold', label: 'Sold', n: count('sold') },
+];
+---
+
+<Base title="Gallery" current="gallery" description="All paintings by Michal Goldberg, with sizes and availability.">
+  <div class="wrap">
+    <div class="head">
+      <h1>Gallery</h1>
+      <div class="filters" role="group" aria-label="Show paintings">
+        {
+          filters.map((f, i) => (
+            <button type="button" data-filter={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {f.label} <span class="n">{f.n}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <ul class="grid">
+      {
+        paintings.map((painting) => (
+          <li data-status={painting.data.status}>
+            <a href={url(`/works/${painting.id}`)}>
+              <div class="frame">
+                <Image
+                  class="canvas"
+                  src={painting.data.image}
+                  alt={painting.data.alt}
+                  width={1000}
+                  widths={[400, 700, 1000]}
+                  sizes="(max-width: 40rem) 90vw, (max-width: 64rem) 45vw, 30vw"
+                  style={`aspect-ratio: ${painting.data.width} / ${painting.data.height}`}
+                />
+              </div>
+              <WallLabel painting={painting} detailed headingLevel="h2" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="empty" hidden>No paintings match this filter. <button type="button" data-filter="all">Show all paintings</button></p>
+  </div>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('.grid > li');
+  const empty = document.querySelector<HTMLElement>('.empty')!;
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
+      let shown = 0;
+      for (const item of items) {
+        const match = filter === 'all' || item.dataset.status === filter;
+        item.hidden = !match;
+        if (match) shown++;
+      }
+      empty.hidden = shown > 0;
+    });
+  }
+</script>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 2rem 3rem;
+  }
+
+  h1 {
+    font-size: var(--step-3);
+  }
+
+  .filters {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .filters button,
+  .empty button {
+    font: inherit;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 0.4em 0.9em;
+    cursor: pointer;
+  }
+
+  .filters button[aria-pressed='true'] {
+    border-color: var(--ink);
+  }
+
+  .filters button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .n {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 4rem clamp(2rem, 4vw, 4rem);
+  }
+
+  .grid a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Each painting sits in the same-sized space, resting on a shared baseline. */
+  .frame {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    margin-bottom: 1.25rem;
+  }
+
+  .frame :global(img) {
+    max-height: 100%;
+    width: auto;
+    object-fit: cover;
+  }
+
+  .grid a:hover :global(.title) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 40rem) {
+    .frame {
+      aspect-ratio: auto;
+    }
+  }
+
+  .empty button {
+    color: var(--prussian);
+    text-decoration: underline;
+  }
+</style>

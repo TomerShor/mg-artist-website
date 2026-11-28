@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import Hang from '../components/Hang.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { getPaintings } from '../paintings';
+import { site, url } from '../site';
+
+const paintings = await getPaintings();
+const featured = paintings.filter((p) => p.data.featured);
+---
+
+<Base>
+  <h1 class="visually-hidden">{site.artist}, abstract oil paintings</h1>
+
+  <section id="gallery" aria-label="Selected paintings">
+    <Hang paintings={featured}>
+      Shown at their relative sizes. <a href={url('/gallery')}>See all {paintings.length} paintings</a>
+    </Hang>
+  </section>
+
+  <section id="about" class="about wrap" aria-labelledby="about-title">
+    <h2 id="about-title" class="section-title">About</h2>
+    <p class="statement">
+      I start without a plan. Colour goes down, gets scraped back, and goes down again until the
+      painting tells me where it wants to go.
+    </p>
+    <div class="bio">
+      <p>
+        {site.artist} is a painter working in oil on canvas. Her abstract paintings are built up in
+        many thin and thick layers, using brushes, palette knives and rags, so that earlier colours
+        show through the surface of the finished work.
+      </p>
+      <p>
+        She draws on landscape, light and memory rather than on any one place, and often works on
+        several canvases at once over months.
+      </p>
+      <p>Studio visits are possible by appointment.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact wrap" aria-labelledby="contact-title">
+    <div class="contact-intro">
+      <h2 id="contact-title" class="section-title">Contact</h2>
+      <p>
+        Interested in a painting, a commission or a studio visit? Send a message and I'll get back to
+        you with details and prices.
+      </p>
+      <p>
+        You can also email <a href={`mailto:${site.email}`}>{site.email}</a>
+        {site.instagram && <> or find me on <a href={site.instagram}>Instagram</a></>}.
+      </p>
+    </div>
+    <ContactForm paintings={paintings} />
+  </section>
+</Base>
+
+<style>
+  section[id] {
+    scroll-margin-top: 1rem;
+  }
+
+  .about,
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(4rem, 10vw, 8rem) 0;
+  }
+
+  .about .section-title {
+    grid-column: 1 / -1;
+  }
+
+  .statement {
+    font-family: var(--serif);
+    font-size: var(--step-2);
+    line-height: 1.3;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+
+  .bio {
+    font-family: var(--serif);
+    font-size: 1.1875rem;
+    line-height: 1.6;
+    max-width: var(--measure);
+  }
+
+  .contact-intro {
+    max-width: 28rem;
+  }
+
+  @media (max-width: 48rem) {
+    .about,
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

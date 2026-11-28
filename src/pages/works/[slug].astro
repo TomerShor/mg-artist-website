@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import WallLabel from '../../components/WallLabel.astro';
+import { getPaintings, type Painting } from '../../paintings';
+import { url } from '../../site';
+
+export async function getStaticPaths() {
+  const paintings = await getPaintings();
+  return paintings.map((painting, i) => ({
+    params: { slug: painting.id },
+    props: {
+      painting,
+      prev: paintings[i - 1],
+      next: paintings[i + 1],
+    },
+  }));
+}
+
+interface Props {
+  painting: Painting;
+  prev?: Painting;
+  next?: Painting;
+}
+
+const { painting, prev, next } = Astro.props;
+const p = painting.data;
+const { Content } = await render(painting);
+---
+
+<Base title={p.title} description={`${p.title}, ${p.year}. ${p.medium}, ${p.height} × ${p.width} cm.`}>
+  <article class="work wrap">
+    <div class="image">
+      <Image
+        class="canvas"
+        src={p.image}
+        alt={p.alt}
+        width={2200}
+        widths={[600, 1000, 1600, 2200]}
+        sizes="(max-width: 56rem) 92vw, 62vw"
+        loading="eager"
+        style={`aspect-ratio: ${p.width} / ${p.height}`}
+      />
+    </div>
+    <div class="info">
+      <WallLabel painting={painting} detailed headingLevel="h1" />
+      {
+        painting.body?.trim() && (
+          <div class="notes">
+            <Content />
+          </div>
+        )
+      }
+      {
+        p.status === 'available' && (
+          <a class="button" href={url(`/?work=${painting.id}#contact`)}>Ask about this painting</a>
+        )
+      }
+      <nav class="pager" aria-label="More paintings">
+        {prev ? <a href={url(`/works/${prev.id}`)}>Previous: <span class="title">{prev.data.title}</span></a> : <span />}
+        {next && <a href={url(`/works/${next.id}`)}>Next: <span class="title">{next.data.title}</span></a>}
+        <a href={url('/gallery')}>All paintings</a>
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 1fr);
+    gap: 2.5rem clamp(2rem, 5vw, 5rem);
+    align-items: end;
+    padding-block: 2rem 0;
+  }
+
+  /* Keep the label close to the painting, as on a gallery wall. */
+  .image {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .image :global(img) {
+    max-height: 78vh;
+    width: auto;
+    object-fit: cover;
+  }
+
+  .info {
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
+    max-width: 24rem;
+  }
+
+  .info :global(.title) {
+    font-size: var(--step-2);
+  }
+
+  .notes {
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .notes :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .pager {
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--step--1);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    width: 100%;
+  }
+
+  .pager .title {
+    font-size: inherit;
+  }
+
+  .pager span:empty {
+    display: none;
+  }
+
+  @media (max-width: 56rem) {
+    .work {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .image {
+      justify-content: flex-start;
+    }
+  }
+</style>
