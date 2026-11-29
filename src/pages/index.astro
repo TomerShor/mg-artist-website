@@ -10,44 +10,42 @@ const featured = paintings.filter((p) => p.data.featured);
 ---
 
 <Base>
-  <h1 class="visually-hidden">{site.artist}, abstract oil paintings</h1>
+  <h1 class="visually-hidden">{site.artist}, ציורי שמן מופשטים</h1>
 
-  <section id="gallery" aria-label="Selected paintings">
+  <section id="gallery" aria-label="ציורים נבחרים">
     <Hang paintings={featured}>
-      Shown at their relative sizes. <a href={url('/gallery')}>See all {paintings.length} paintings</a>
+      מוצגים בגדלים היחסיים שלהם. <a href={url('/gallery')}>לכל {paintings.length} הציורים</a>
     </Hang>
   </section>
 
   <section id="about" class="about wrap" aria-labelledby="about-title">
-    <h2 id="about-title" class="section-title">About</h2>
+    <h2 id="about-title" class="section-title">אודות</h2>
     <p class="statement">
-      I start without a plan. Colour goes down, gets scraped back, and goes down again until the
-      painting tells me where it wants to go.
+      אני מתחילה בלי תוכנית. הצבע נמרח, נגרד, ונמרח שוב, עד שהציור מראה לי לאן הוא רוצה ללכת.
     </p>
     <div class="bio">
       <p>
-        {site.artist} is a painter working in oil on canvas. Her abstract paintings are built up in
-        many thin and thick layers, using brushes, palette knives and rags, so that earlier colours
-        show through the surface of the finished work.
+        {site.artist} היא ציירת שעובדת בצבעי שמן על בד. ציוריה המופשטים נבנים בשכבות רבות, דקות
+        ועבות, בעזרת מכחולים, סכיני פלטה וסמרטוטים, כך שצבעים מוקדמים נשקפים מבעד לפני השטח של
+        העבודה הגמורה.
       </p>
       <p>
-        She draws on landscape, light and memory rather than on any one place, and often works on
-        several canvases at once over months.
+        היא שואבת השראה מנוף, מאור ומזיכרון, ולא ממקום אחד מסוים, ולעיתים קרובות עובדת על כמה בדים
+        במקביל לאורך חודשים.
       </p>
-      <p>Studio visits are possible by appointment.</p>
+      <p>ניתן לבקר בסטודיו בתיאום מראש.</p>
     </div>
   </section>
 
   <section id="contact" class="contact wrap" aria-labelledby="contact-title">
     <div class="contact-intro">
-      <h2 id="contact-title" class="section-title">Contact</h2>
+      <h2 id="contact-title" class="section-title">צור קשר</h2>
       <p>
-        Interested in a painting, a commission or a studio visit? Send a message and I'll get back to
-        you with details and prices.
+        מתעניינים בציור, בהזמנת עבודה או בביקור בסטודיו? שלחו הודעה ואחזור אליכם עם פרטים ומחירים.
       </p>
       <p>
-        You can also email <a href={`mailto:${site.email}`}>{site.email}</a>
-        {site.instagram && <> or find me on <a href={site.instagram}>Instagram</a></>}.
+        אפשר גם לכתוב לי למייל <a href={`mailto:${site.email}`} dir="ltr">{site.email}</a>
+        {site.instagram && <> או למצוא אותי ב<a href={site.instagram}>אינסטגרם</a></>}.
       </p>
     </div>
     <ContactForm paintings={paintings} />

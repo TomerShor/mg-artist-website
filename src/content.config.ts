@@ -8,7 +8,7 @@ const paintings = defineCollection({
     z.object({
       title: z.string(),
       year: z.number().int(),
-      medium: z.string().default('Oil on canvas'),
+      medium: z.string().default('שמן על בד'),
       /** Size of the canvas in centimetres. */
       width: z.number().positive(),
       height: z.number().positive(),

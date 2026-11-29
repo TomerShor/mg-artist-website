@@ -3,22 +3,22 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import WallLabel from '../components/WallLabel.astro';
 import { getPaintings } from '../paintings';
-import { url } from '../site';
+import { site, url } from '../site';
 
 const paintings = await getPaintings();
 const count = (status: string) => paintings.filter((p) => p.data.status === status).length;
 const filters = [
-  { value: 'all', label: 'All', n: paintings.length },
-  { value: 'available', label: 'Available', n: count('available') },
-  { value: 'sold', label: 'Sold', n: count('sold') },
+  { value: 'all', label: 'הכול', n: paintings.length },
+  { value: 'available', label: 'זמינים', n: count('available') },
+  { value: 'sold', label: 'נמכרו', n: count('sold') },
 ];
 ---
 
-<Base title="Gallery" current="gallery" description="All paintings by Michal Goldberg, with sizes and availability.">
+<Base title="גלריה" current="gallery" description={`כל הציורים של ${site.artist}, עם מידות וזמינות.`}>
   <div class="wrap">
     <div class="head">
-      <h1>Gallery</h1>
-      <div class="filters" role="group" aria-label="Show paintings">
+      <h1>גלריה</h1>
+      <div class="filters" role="group" aria-label="הצגת ציורים">
         {
           filters.map((f, i) => (
             <button type="button" data-filter={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -51,7 +51,7 @@ const filters = [
         ))
       }
     </ul>
-    <p class="empty" hidden>No paintings match this filter. <button type="button" data-filter="all">Show all paintings</button></p>
+    <p class="empty" hidden>אין ציורים שמתאימים לסינון הזה. <button type="button" data-filter="all">הצגת כל הציורים</button></p>
   </div>
 </Base>
 

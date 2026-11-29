@@ -15,7 +15,7 @@ const WALL_PX = 520;
 ---
 
 <div class="hang-wrap">
-  <ul class="hang" style={`--tallest: ${tallest}`} tabindex="0" aria-label="Selected paintings, shown at their relative sizes">
+  <ul class="hang" style={`--tallest: ${tallest}`} tabindex="0" aria-label="ציורים נבחרים, מוצגים בגדלים היחסיים שלהם">
     {
       paintings.map((painting) => {
         const { width, height, image, alt } = painting.data;
@@ -42,8 +42,8 @@ const WALL_PX = 520;
   <div class="below">
     <div class="caption"><slot /></div>
     <div class="controls">
-    <button type="button" data-scroll="-1" aria-label="Scroll to earlier paintings">←</button>
-    <button type="button" data-scroll="1" aria-label="Scroll to later paintings">→</button>
+    <button type="button" data-scroll="-1" aria-label="לציורים הקודמים">→</button>
+    <button type="button" data-scroll="1" aria-label="לציורים הבאים">←</button>
     </div>
   </div>
 </div>
@@ -52,15 +52,18 @@ const WALL_PX = 520;
   for (const wrap of document.querySelectorAll<HTMLElement>('.hang-wrap')) {
     const hang = wrap.querySelector<HTMLElement>('.hang')!;
     const buttons = wrap.querySelectorAll<HTMLButtonElement>('[data-scroll]');
+    // In right-to-left layouts scrollLeft starts at 0 and goes negative towards the end.
+    const sign = getComputedStyle(hang).direction === 'rtl' ? -1 : 1;
     const update = () => {
       const max = hang.scrollWidth - hang.clientWidth;
+      const scrolled = Math.abs(hang.scrollLeft);
       wrap.toggleAttribute('data-overflowing', max > 4);
-      buttons[0].disabled = hang.scrollLeft <= 4;
-      buttons[1].disabled = hang.scrollLeft >= max - 4;
+      buttons[0].disabled = scrolled <= 4;
+      buttons[1].disabled = scrolled >= max - 4;
     };
     for (const button of buttons) {
       button.addEventListener('click', () => {
-        const direction = Number(button.dataset.scroll);
+        const direction = Number(button.dataset.scroll) * sign;
         hang.scrollBy({ left: direction * hang.clientWidth * 0.8, behavior: 'smooth' });
       });
     }
@@ -115,7 +118,7 @@ const WALL_PX = 520;
   a :global(.label) {
     position: absolute;
     top: calc(100% + 0.9rem);
-    left: 0;
+    inset-inline-start: 0;
     width: max(100%, 12rem);
   }
 
@@ -141,7 +144,7 @@ const WALL_PX = 520;
   .controls {
     display: flex;
     gap: 0.5rem;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   .hang-wrap:not([data-overflowing]) .controls {

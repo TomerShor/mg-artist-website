@@ -29,7 +29,7 @@ const p = painting.data;
 const { Content } = await render(painting);
 ---
 
-<Base title={p.title} description={`${p.title}, ${p.year}. ${p.medium}, ${p.height} × ${p.width} cm.`}>
+<Base title={p.title} description={`${p.title}, ${p.year}. ${p.medium}, ${p.height} × ${p.width} ס״מ.`}>
   <article class="work wrap">
     <div class="image">
       <Image
@@ -54,13 +54,13 @@ const { Content } = await render(painting);
       }
       {
         p.status === 'available' && (
-          <a class="button" href={url(`/?work=${painting.id}#contact`)}>Ask about this painting</a>
+          <a class="button" href={url(`/?work=${painting.id}#contact`)}>לשאול על הציור הזה</a>
         )
       }
-      <nav class="pager" aria-label="More paintings">
-        {prev ? <a href={url(`/works/${prev.id}`)}>Previous: <span class="title">{prev.data.title}</span></a> : <span />}
-        {next && <a href={url(`/works/${next.id}`)}>Next: <span class="title">{next.data.title}</span></a>}
-        <a href={url('/gallery')}>All paintings</a>
+      <nav class="pager" aria-label="ציורים נוספים">
+        {prev ? <a href={url(`/works/${prev.id}`)}>הקודם: <span class="title">{prev.data.title}</span></a> : <span />}
+        {next && <a href={url(`/works/${next.id}`)}>הבא: <span class="title">{next.data.title}</span></a>}
+        <a href={url('/gallery')}>כל הציורים</a>
       </nav>
     </div>
   </article>

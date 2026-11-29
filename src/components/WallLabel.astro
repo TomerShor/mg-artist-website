@@ -1,5 +1,5 @@
 ---
-import { sizeCm, sizeIn, statusText, type Painting } from '../paintings';
+import { sizeCm, statusText, type Painting } from '../paintings';
 
 interface Props {
   painting: Painting;
@@ -18,9 +18,7 @@ const p = painting.data;
       <>
         <p>{p.year}</p>
         <p>{p.medium}</p>
-        <p>
-          {sizeCm(p)} <span class="muted">({sizeIn(p)})</span>
-        </p>
+        <p>{sizeCm(p)}</p>
       </>
     ) : (
       <p>
@@ -58,7 +56,6 @@ const p = painting.data;
     margin-bottom: 0.25rem;
   }
 
-  .muted,
   .status {
     color: var(--muted);
   }

@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import '../styles/global.css';
+import logo from '../assets/logo.png';
 import { site, url } from '../site';
 
 interface Props {
@@ -9,12 +11,12 @@ interface Props {
 }
 
 const { title, description = site.description, current } = Astro.props;
-const pageTitle = title ? `${title} – ${site.artist}` : `${site.artist} – Abstract oil paintings`;
+const pageTitle = title ? `${title} – ${site.artist}` : `${site.artist} – ציורי שמן מופשטים`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -25,24 +27,27 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="he_IL" />
     <meta property="og:url" content={canonical} />
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">דילוג לתוכן</a>
     <header class="site-header wrap">
-      <a class="name" href={url('/')}>{site.artist}</a>
-      <nav aria-label="Main">
-        <a href={url('/gallery')} aria-current={current === 'gallery' ? 'page' : undefined}>Gallery</a>
-        <a href={url('/#about')}>About</a>
-        <a href={url('/#contact')}>Contact</a>
+      <a class="logo" href={url('/')}>
+        <Image src={logo} alt={site.artist} width={480} widths={[240, 480]} sizes="240px" loading="eager" />
+      </a>
+      <nav aria-label="ניווט ראשי">
+        <a href={url('/gallery')} aria-current={current === 'gallery' ? 'page' : undefined}>גלריה</a>
+        <a href={url('/#about')}>אודות</a>
+        <a href={url('/#contact')}>צור קשר</a>
       </nav>
     </header>
     <main id="main">
       <slot />
     </main>
     <footer class="site-footer wrap">
-      <p>© {new Date().getFullYear()} {site.artist}. All images of artworks are protected by copyright.</p>
+      <p>© {new Date().getFullYear()} {site.artist}. כל תמונות העבודות מוגנות בזכויות יוצרים.</p>
     </footer>
   </body>
 </html>
@@ -51,18 +56,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   .site-header {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 0.5rem 2rem;
-    padding-block: 1.5rem;
+    padding-block: 1rem;
   }
 
-  .name {
-    font-size: var(--step-1);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-    text-decoration: none;
+  .logo {
+    display: block;
+  }
+
+  .logo :global(img) {
+    width: clamp(10rem, 22vw, 15rem);
   }
 
   nav {

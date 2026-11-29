@@ -1,6 +1,6 @@
 ---
 # TODO: placeholder title, year and size – confirm with the artist.
-title: Untitled II
+title: ללא כותרת II
 year: 2024
 width: 120
 height: 90
@@ -8,5 +8,5 @@ status: available
 featured: true
 order: 2
 image: ../../assets/paintings/untitled-ii.jpg
-alt: Sweeping arch of greens, blues and rust over a pale centre, with two bright yellow rings and a row of small dark circles.
+alt: קשת רחבה של ירוקים, כחולים וחלודה מעל מרכז בהיר, עם שתי טבעות צהובות בוהקות ושורה של עיגולים כהים קטנים.
 ---

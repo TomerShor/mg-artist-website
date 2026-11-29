@@ -1,9 +1,9 @@
 # Michal Goldberg – artist website
 
-A static website that shows Michal Goldberg's abstract oil paintings and collects inquiries from buyers. It does not sell anything directly.
+A static Hebrew (right-to-left) website that shows Michal Goldberg's abstract oil paintings and collects inquiries from buyers. It does not sell anything directly.
 
 - **Home** (`/`): one page with a wall of selected paintings shown at their real relative sizes, then About and Contact.
-- **Gallery** (`/gallery`): every painting with full details (year, medium, size in cm and inches, availability) and an Available/Sold filter.
+- **Gallery** (`/gallery`): every painting with full details (year, medium, size in cm, availability) and an Available/Sold filter.
 - **Painting pages** (`/works/<name>`): a large image, details, notes, and an "Ask about this painting" button that opens the contact form with that painting selected.
 
 Built with [Astro](https://astro.build). The site is plain HTML and CSS plus a little JavaScript, and is hosted for free on GitHub Pages.
@@ -25,18 +25,18 @@ npm run build    # type-checks and builds the site into dist/
 
    ```md
    ---
-   title: Blue Field
+   title: שדה כחול
    year: 2025
-   medium: Oil on canvas        # optional, this is the default
+   medium: שמן על בד            # optional, this is the default
    width: 100                   # canvas width in cm
    height: 80                   # canvas height in cm
    status: available            # available | sold | not-for-sale
    featured: true               # show on the home page wall
    order: 1                     # lower numbers appear first
    image: ../../assets/paintings/blue-field.jpg
-   alt: Layers of deep blue with a thin orange line across the lower third.
+   alt: שכבות של כחול עמוק עם קו כתום דק לרוחב השליש התחתון.
    ---
-   Optional notes about the painting. These appear on its own page.
+   הערות על הציור (לא חובה). הן מופיעות בדף של הציור.
    ```
 
 To mark a painting as sold, change `status` to `sold`. It gets a red dot, as in a gallery, and the inquiry button is hidden.
@@ -45,6 +45,8 @@ To mark a painting as sold, change `status` to `sold`. It gets a red dot, as in 
 
 - Artist name, email, Instagram link and the contact-form key: `src/site.ts`
 - About and Contact text: `src/pages/index.astro`
+- Logo in the header: `src/assets/logo.png` (a transparent-background copy of `src/assets/logo-original.jpeg`)
+- Painting titles, medium and `alt` descriptions are written in Hebrew in each painting's file.
 
 ## Deploy
 

@@ -13,26 +13,26 @@ const askable = paintings.filter((p) => p.data.status === 'available');
 <form class="contact-form" data-key={site.web3formsKey} data-email={site.email} novalidate>
   <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" />
   <div class="field">
-    <label for="cf-name">Your name</label>
+    <label for="cf-name">שם</label>
     <input id="cf-name" name="name" type="text" autocomplete="name" required />
   </div>
   <div class="field">
-    <label for="cf-email">Email</label>
-    <input id="cf-email" name="email" type="email" autocomplete="email" required />
+    <label for="cf-email">אימייל</label>
+    <input id="cf-email" name="email" type="email" autocomplete="email" dir="ltr" required />
   </div>
   <div class="field">
-    <label for="cf-work">Painting</label>
+    <label for="cf-work">ציור</label>
     <select id="cf-work" name="painting">
-      <option value="">General question</option>
+      <option value="">שאלה כללית</option>
       {askable.map((p) => <option value={p.id}>{p.data.title} ({p.data.year})</option>)}
     </select>
   </div>
   <div class="field">
-    <label for="cf-message">Message</label>
+    <label for="cf-message">הודעה</label>
     <textarea id="cf-message" name="message" rows="6" required></textarea>
   </div>
   <div class="actions">
-    <button class="button" type="submit">Send message</button>
+    <button class="button" type="submit">שליחה</button>
     <p class="status" role="status" aria-live="polite"></p>
   </div>
 </form>
@@ -63,29 +63,29 @@ const askable = paintings.filter((p) => p.data.status === 'available');
         firstInvalid.focus();
         show(
           firstInvalid.type === 'email' && firstInvalid.value
-            ? 'Enter a valid email address so I can reply.'
-            : 'Fill in your name, email and message.',
+            ? 'נא להזין כתובת אימייל תקינה כדי שאוכל לענות.'
+            : 'נא למלא שם, אימייל והודעה.',
           'error',
         );
         return;
       }
 
       const key = form.dataset.key;
-      const fallback = `Email ${form.dataset.email} directly instead.`;
+      const fallback = `אפשר לכתוב ישירות ל־${form.dataset.email}.`;
       if (!key) {
-        show(`The form isn't connected yet. ${fallback}`, 'error');
+        show(`הטופס עדיין לא מחובר. ${fallback}`, 'error');
         return;
       }
 
       const data = new FormData(form);
       const painting = select.selectedOptions[0];
-      data.set('painting', painting.value ? painting.text : 'General question');
+      data.set('painting', painting.value ? painting.text : 'שאלה כללית');
       data.set('access_key', key);
-      data.set('subject', painting.value ? `Inquiry: ${painting.text}` : 'New message from your website');
-      data.set('from_name', 'Website contact form');
+      data.set('subject', painting.value ? `פנייה לגבי: ${painting.text}` : 'הודעה חדשה מהאתר');
+      data.set('from_name', 'טופס יצירת קשר באתר');
 
       button.disabled = true;
-      show('Sending…', '');
+      show('שולח…', '');
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
@@ -95,9 +95,9 @@ const askable = paintings.filter((p) => p.data.status === 'available');
         const json = await res.json();
         if (!res.ok || !json.success) throw new Error(json.message);
         form.reset();
-        show('Message sent. I usually reply within a few days.', 'ok');
+        show('ההודעה נשלחה. בדרך כלל אני עונה תוך כמה ימים.', 'ok');
       } catch {
-        show(`The message didn't go through. Try again, or ${fallback.toLowerCase()}`, 'error');
+        show(`ההודעה לא נשלחה. נסו שוב, או כתבו ישירות ל־${form.dataset.email}.`, 'error');
       } finally {
         button.disabled = false;
       }

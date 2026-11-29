@@ -1,7 +1,6 @@
 export const site = {
-  artist: 'Michal Goldberg',
-  description:
-    'Abstract oil paintings by Michal Goldberg. Browse the work and ask about available paintings.',
+  artist: 'מיכל גולדברג',
+  description: 'ציורי שמן מופשטים של מיכל גולדברג. צפו בעבודות ושאלו על ציורים זמינים.',
   email: 'hello@example.com',
   instagram: '', // e.g. 'https://www.instagram.com/username'
   // Free key from https://web3forms.com — enter the email address inquiries should go to.
