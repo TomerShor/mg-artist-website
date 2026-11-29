@@ -5,7 +5,7 @@ export const site = {
   instagram: '', // e.g. 'https://www.instagram.com/username'
   // Free key from https://web3forms.com — enter the email address inquiries should go to.
   // It is safe to commit: it can only send messages to that one address.
-  web3formsKey: '',
+  web3formsKey: '26cefa3a-d7f7-442f-b055-0f5736ebdcbb',
 };
 
 /** Prefixes a site path with the configured base path (needed on GitHub Pages project sites). */

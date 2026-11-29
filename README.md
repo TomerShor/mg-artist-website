@@ -2,7 +2,7 @@
 
 A static Hebrew (right-to-left) website that shows Michal Goldberg's abstract oil paintings and collects inquiries from buyers. It does not sell anything directly.
 
-- **Home** (`/`): one page with a wall of selected paintings shown at their real relative sizes, then About and Contact.
+- **Home** (`/`): one page with selected paintings on a slowly turning drum, shown at their real relative sizes, then About and Contact. It turns by itself, pauses on hover, focus or the pause button, and can be dragged, swiped, clicked or moved with the arrow keys. With fewer than three featured paintings, or without JavaScript, it is a plain scrolling wall instead.
 - **Gallery** (`/gallery`): every painting with full details (year, medium, size in cm, availability) and an Available/Sold filter.
 - **Painting pages** (`/works/<name>`): a large image, details, notes, and an "Ask about this painting" button that opens the contact form with that painting selected.
 

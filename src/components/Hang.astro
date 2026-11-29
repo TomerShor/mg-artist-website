@@ -21,7 +21,7 @@ const WALL_PX = 520;
         const { width, height, image, alt } = painting.data;
         const displayWidth = Math.round((height / tallest) * WALL_PX * (width / height));
         return (
-          <li style={`--h: ${height}; --ratio: ${width} / ${height}`}>
+          <li style={`--w: ${width}; --h: ${height}; --ratio: ${width} / ${height}`}>
             <a href={url(`/works/${painting.id}`)}>
               <Image
                 class="canvas"
@@ -41,34 +41,327 @@ const WALL_PX = 520;
   </ul>
   <div class="below">
     <div class="caption"><slot /></div>
-    <div class="controls">
-    <button type="button" data-scroll="-1" aria-label="לציורים הקודמים">→</button>
-    <button type="button" data-scroll="1" aria-label="לציורים הבאים">←</button>
+    <div class="dots">
+      {
+        paintings.map((painting, index) => (
+          <button type="button" data-index={index} aria-label={painting.data.title}>
+            <span></span>
+          </button>
+        ))
+      }
     </div>
+    <div class="controls">
+      <button type="button" class="toggle" data-toggle data-state="playing" aria-label="השהיית הסיבוב">
+        <svg class="icon-pause" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <rect x="3" y="2" width="3.5" height="12" fill="currentColor" />
+          <rect x="9.5" y="2" width="3.5" height="12" fill="currentColor" />
+        </svg>
+        <svg class="icon-play" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M4 2l10 6-10 6z" fill="currentColor" />
+        </svg>
+      </button>
+      <button type="button" data-scroll="-1" aria-label="לציורים הקודמים">→</button>
+      <button type="button" data-scroll="1" aria-label="לציורים הבאים">←</button>
+    </div>
+    <p class="visually-hidden" role="status" data-status></p>
   </div>
 </div>
 
 <script>
+  /** Degrees between neighbouring paintings on the drum. */
+  const STEP = 38;
+  /** How long each painting stays in front while the drum turns by itself. */
+  const DWELL_MS = 5500;
+  const TURN_MS = 1100;
+  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
   for (const wrap of document.querySelectorAll<HTMLElement>('.hang-wrap')) {
     const hang = wrap.querySelector<HTMLElement>('.hang')!;
     const buttons = wrap.querySelectorAll<HTMLButtonElement>('[data-scroll]');
-    // In right-to-left layouts scrollLeft starts at 0 and goes negative towards the end.
-    const sign = getComputedStyle(hang).direction === 'rtl' ? -1 : 1;
-    const update = () => {
-      const max = hang.scrollWidth - hang.clientWidth;
-      const scrolled = Math.abs(hang.scrollLeft);
-      wrap.toggleAttribute('data-overflowing', max > 4);
-      buttons[0].disabled = scrolled <= 4;
-      buttons[1].disabled = scrolled >= max - 4;
-    };
-    for (const button of buttons) {
-      button.addEventListener('click', () => {
-        const direction = Number(button.dataset.scroll) * sign;
-        hang.scrollBy({ left: direction * hang.clientWidth * 0.8, behavior: 'smooth' });
-      });
+    const rtl = getComputedStyle(hang).direction === 'rtl';
+    const items = [...hang.querySelectorAll<HTMLElement>(':scope > li')];
+    if (items.length >= 3) {
+      initDrum();
+    } else {
+      initScroll();
     }
-    hang.addEventListener('scroll', update, { passive: true });
-    new ResizeObserver(update).observe(hang);
+
+    function initDrum() {
+      const n = items.length;
+      const dots = [...wrap.querySelectorAll<HTMLButtonElement>('[data-index]')];
+      const toggle = wrap.querySelector<HTMLButtonElement>('[data-toggle]')!;
+      const status = wrap.querySelector<HTMLElement>('[data-status]')!;
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      // The next painting arrives from the reading-order end of the wall: the left in Hebrew.
+      const side = rtl ? -1 : 1;
+      const limit = Math.min(n / 2, 2.5);
+
+      wrap.dataset.ring = '';
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-roledescription', 'קרוסלה');
+      wrap.setAttribute('aria-label', hang.getAttribute('aria-label') ?? '');
+      hang.removeAttribute('tabindex');
+      hang.removeAttribute('aria-label');
+
+      let radius = 0;
+      let pos = 0;
+      let turn: { from: number; to: number; start: number } | null = null;
+      let userPaused = false;
+      let hovering = false;
+      let focusing = false;
+      let visible = true;
+      let dragging = false;
+      let swallowClick = false;
+      let dwell = 0;
+      let lastTime = 0;
+      let frameId = 0;
+      let shown = -1;
+
+      const wrapOffset = (distance: number) => ((((distance + n / 2) % n) + n) % n) - n / 2;
+      const activeIndex = () => ((Math.round(pos) % n) + n) % n;
+      const autoplay = () => !userPaused && !reducedMotion.matches;
+      const running = () =>
+        autoplay() && !hovering && !focusing && !dragging && visible && !document.hidden;
+
+      function render() {
+        items.forEach((item, i) => {
+          const offset = wrapOffset(i - pos);
+          const distance = Math.abs(offset);
+          // Paintings fade as they swing round the back, which also hides the moment they wrap.
+          const presence = clamp((limit - distance) / 0.5, 0, 1);
+          const nearness = 1 - Math.min(distance, 1);
+          item.style.opacity = String(presence * (0.4 + 0.6 * nearness));
+          item.style.zIndex = String(Math.round(100 - distance * 10));
+          item.style.pointerEvents = presence === 0 ? 'none' : '';
+          item.style.setProperty('--label', String(clamp(1 - distance * 2.5, 0, 1)));
+          item.style.transform = `translate3d(0, 0, ${-radius}px) rotateY(${
+            offset * STEP * side
+          }deg) translate3d(0, 0, ${radius}px)`;
+        });
+        const active = activeIndex();
+        if (active !== shown) {
+          shown = active;
+          dots.forEach((dot, i) => {
+            if (i === active) dot.setAttribute('aria-current', 'true');
+            else dot.removeAttribute('aria-current');
+          });
+        }
+        const progress = autoplay() ? dwell / DWELL_MS : 1;
+        dots.forEach((dot, i) => dot.style.setProperty('--progress', i === active ? String(progress) : '0'));
+        const state = autoplay() ? 'playing' : 'paused';
+        if (toggle.dataset.state !== state) {
+          toggle.dataset.state = state;
+          toggle.setAttribute('aria-label', autoplay() ? 'השהיית הסיבוב' : 'הפעלת הסיבוב');
+        }
+      }
+
+      function tick(now: number) {
+        const elapsed = Math.min(now - lastTime, 100);
+        lastTime = now;
+        if (turn) {
+          const t = clamp((now - turn.start) / TURN_MS, 0, 1);
+          pos = turn.from + (turn.to - turn.from) * easeInOut(t);
+          if (t === 1) turn = null;
+        } else if (running()) {
+          dwell += elapsed;
+          if (dwell >= DWELL_MS) turnTo(Math.round(pos) + 1);
+        }
+        render();
+        frameId = turn || dragging || running() ? requestAnimationFrame(tick) : 0;
+      }
+
+      function schedule() {
+        if (frameId) return;
+        lastTime = performance.now();
+        frameId = requestAnimationFrame(tick);
+      }
+
+      function turnTo(target: number) {
+        dwell = 0;
+        if (reducedMotion.matches) {
+          turn = null;
+          pos = target;
+          render();
+          return;
+        }
+        turn = { from: pos, to: target, start: performance.now() };
+        schedule();
+      }
+
+      // Turn by whole paintings, always the short way round.
+      const turnToIndex = (index: number) => turnTo(Math.round(pos) + wrapOffset(index - Math.round(pos)));
+      const turnBy = (direction: number) => turnTo((turn ? turn.to : Math.round(pos)) + direction);
+
+      function announce(index: number) {
+        const title = items[index].querySelector('.title')?.textContent ?? '';
+        status.textContent = `${title}, ${index + 1} מתוך ${n}`;
+      }
+
+      function userTurn(action: () => void, index: () => number) {
+        action();
+        announce(index());
+      }
+
+      const next = () => userTurn(() => turnBy(1), () => ((activeIndex() + 1) % n));
+      const previous = () => userTurn(() => turnBy(-1), () => ((activeIndex() - 1 + n) % n));
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => (Number(button.dataset.scroll) > 0 ? next() : previous()));
+      }
+      dots.forEach((dot, i) =>
+        dot.addEventListener('click', () => userTurn(() => turnToIndex(i), () => i)),
+      );
+      toggle.addEventListener('click', () => {
+        userPaused = !userPaused;
+        dwell = 0;
+        render();
+        schedule();
+      });
+
+      wrap.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) next();
+        else previous();
+      });
+
+      // Clicking a painting that is not in front brings it forward instead of opening it.
+      hang.addEventListener(
+        'click',
+        (event) => {
+          if (swallowClick) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          const item = (event.target as Element).closest('li');
+          const index = item ? items.indexOf(item) : -1;
+          if (index !== -1 && index !== activeIndex()) {
+            event.preventDefault();
+            userTurn(() => turnToIndex(index), () => index);
+          }
+        },
+        true,
+      );
+
+      // Keyboard focus on a painting brings it to the front.
+      wrap.addEventListener('focusin', (event) => {
+        const target = event.target as Element;
+        focusing = target.matches(':focus-visible');
+        const item = target.closest('li');
+        const index = item ? items.indexOf(item) : -1;
+        if (index !== -1 && index !== activeIndex()) turnToIndex(index);
+        schedule();
+      });
+      wrap.addEventListener('focusout', (event) => {
+        if (!wrap.contains(event.relatedTarget as Node | null)) {
+          focusing = false;
+          schedule();
+        }
+      });
+      wrap.addEventListener('pointerenter', (event) => {
+        hovering = event.pointerType === 'mouse';
+      });
+      wrap.addEventListener('pointerleave', () => {
+        hovering = false;
+        schedule();
+      });
+
+      let startX = 0;
+      let startPos = 0;
+      let lastX = 0;
+      let lastMoveTime = 0;
+      let velocity = 0;
+      let pointerId: number | null = null;
+      hang.addEventListener('dragstart', (event) => event.preventDefault());
+      hang.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || pointerId !== null) return;
+        pointerId = event.pointerId;
+        startX = lastX = event.clientX;
+        startPos = pos;
+        lastMoveTime = event.timeStamp;
+        velocity = 0;
+      });
+      hang.addEventListener('pointermove', (event) => {
+        if (event.pointerId !== pointerId) return;
+        const dx = event.clientX - startX;
+        if (!dragging) {
+          if (Math.abs(dx) < 6) return;
+          dragging = true;
+          turn = null;
+          hang.setPointerCapture(event.pointerId);
+          wrap.dataset.dragging = '';
+        }
+        const perStep = radius * Math.sin((STEP * Math.PI) / 180);
+        const elapsed = Math.max(event.timeStamp - lastMoveTime, 1);
+        velocity = (event.clientX - lastX) / elapsed;
+        lastX = event.clientX;
+        lastMoveTime = event.timeStamp;
+        pos = startPos - (dx * side) / perStep;
+        dwell = 0;
+        render();
+      });
+      const release = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) return;
+        pointerId = null;
+        if (!dragging) return;
+        dragging = false;
+        delete wrap.dataset.dragging;
+        swallowClick = true;
+        setTimeout(() => (swallowClick = false));
+        const perStep = radius * Math.sin((STEP * Math.PI) / 180);
+        const glide = -((velocity * 220 * side) / perStep);
+        const target = Math.round(pos + clamp(glide, -1, 1));
+        const index = ((target % n) + n) % n;
+        turnTo(target);
+        announce(index);
+      };
+      hang.addEventListener('pointerup', release);
+      hang.addEventListener('pointercancel', release);
+
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        schedule();
+      }).observe(hang);
+      document.addEventListener('visibilitychange', schedule);
+      reducedMotion.addEventListener('change', () => {
+        turn = null;
+        pos = Math.round(pos);
+        dwell = 0;
+        render();
+        schedule();
+      });
+      new ResizeObserver(() => {
+        // The drum is wide enough that its widest painting clears its neighbours.
+        radius = Math.max(...items.map((item) => item.offsetWidth)) * 1.7;
+        hang.style.perspective = `${radius * 2.4}px`;
+        render();
+      }).observe(hang);
+
+      render();
+      schedule();
+    }
+
+    function initScroll() {
+      // In right-to-left layouts scrollLeft starts at 0 and goes negative towards the end.
+      const sign = rtl ? -1 : 1;
+      const update = () => {
+        const max = hang.scrollWidth - hang.clientWidth;
+        const scrolled = Math.abs(hang.scrollLeft);
+        wrap.toggleAttribute('data-overflowing', max > 4);
+        buttons[0].disabled = scrolled <= 4;
+        buttons[1].disabled = scrolled >= max - 4;
+      };
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const direction = Number(button.dataset.scroll) * sign;
+          hang.scrollBy({ left: direction * hang.clientWidth * 0.8, behavior: 'smooth' });
+        });
+      }
+      hang.addEventListener('scroll', update, { passive: true });
+      new ResizeObserver(update).observe(hang);
+    }
   }
 </script>
 
@@ -147,7 +440,7 @@ const WALL_PX = 520;
     margin-inline-start: auto;
   }
 
-  .hang-wrap:not([data-overflowing]) .controls {
+  .hang-wrap:not([data-overflowing]):not([data-ring]) .controls {
     visibility: hidden;
   }
 
@@ -173,10 +466,118 @@ const WALL_PX = 520;
     cursor: default;
   }
 
+  /* The drum: paintings hang on a turning ring seen from outside, all at the same scale. */
+  .toggle,
+  .dots {
+    display: none;
+  }
+
+  .toggle svg {
+    display: none;
+    margin: auto;
+  }
+
+  .toggle[data-state='playing'] .icon-pause,
+  .toggle[data-state='paused'] .icon-play {
+    display: block;
+  }
+
+  .hang-wrap[data-ring] .toggle {
+    display: block;
+  }
+
+  .hang-wrap[data-ring] .dots {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .hang-wrap[data-ring] .controls {
+    margin-inline-start: 0;
+  }
+
+  .hang-wrap[data-ring] .hang {
+    --pad-top: 2rem;
+    position: relative;
+    display: block;
+    height: calc(var(--wall-h) + var(--pad-top) + 6rem);
+    padding: 0;
+    overflow: clip;
+    perspective-origin: 50% calc(var(--pad-top) + var(--wall-h) / 2);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+
+  .hang-wrap[data-dragging],
+  .hang-wrap[data-dragging] a {
+    cursor: grabbing;
+  }
+
+  .hang-wrap[data-ring] li {
+    --pw: calc(var(--w) / var(--tallest) * var(--wall-h));
+    --ph: calc(var(--h) / var(--tallest) * var(--wall-h));
+    position: absolute;
+    left: 50%;
+    top: calc(var(--pad-top) + (var(--wall-h) - var(--ph)) / 2);
+    width: var(--pw);
+    margin-left: calc(var(--pw) / -2);
+    will-change: transform, opacity;
+  }
+
+  .hang-wrap[data-ring] a :global(img) {
+    -webkit-user-drag: none;
+  }
+
+  .hang-wrap[data-ring] a :global(.label) {
+    opacity: var(--label, 0);
+  }
+
+  .dots button {
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .dots span {
+    position: absolute;
+    inset-inline: 0.25rem;
+    top: calc(50% - 1px);
+    height: 2px;
+    background: var(--line);
+  }
+
+  .dots span::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--progress, 0) * 100%);
+    background: var(--ink);
+  }
+
+  .dots button:hover span {
+    background: var(--muted);
+  }
+
   @media (max-width: 40rem) {
     .hang {
       --wall-h: min(36vh, 280px);
       padding-top: 1rem;
+    }
+
+    .hang-wrap[data-ring] .hang {
+      --pad-top: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hang-wrap[data-ring] .toggle {
+      display: none;
     }
   }
 </style>
