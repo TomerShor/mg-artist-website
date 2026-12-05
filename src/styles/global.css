@@ -4,13 +4,13 @@
 @import '@fontsource-variable/noto-serif-hebrew/wdth.css';
 
 :root {
-  --gesso: #f3f4f1;
-  --canvas: #ffffff;
-  --ink: #14213d;
-  --graphite: #5a6170;
-  --pencil: #cdd0d4;
-  --turquoise: #0b6e74;
-  --red-dot: #c42b2b;
+  --gesso: #f7f4ee;
+  --canvas: #fdfbf7;
+  --ink: #2c2924;
+  --graphite: #655f57;
+  --pencil: #d8d1c8;
+  --turquoise: #2f6f6b;
+  --red-dot: #a6493d;
 
   --sans: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
   --serif: 'Noto Serif Hebrew Variable', Georgia, serif;
@@ -105,8 +105,8 @@ a:hover {
 /* A painting hung on the wall: the shadow stands in for the depth of the stretcher. */
 .canvas {
   box-shadow:
-    0 1px 1px rgb(20 33 61 / 0.08),
-    0 6px 18px -6px rgb(20 33 61 / 0.22);
+    0 1px 1px rgb(44 41 36 / 0.08),
+    0 6px 18px -6px rgb(44 41 36 / 0.2);
   background: var(--canvas);
 }
 
@@ -143,10 +143,11 @@ a:hover {
   color: var(--canvas);
   background: var(--ink);
   border: 0;
-  border-radius: 999px;
-  padding: 0.75em 1.75em;
+  border-radius: 8px;
+  padding: 12px 20px;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .button:hover {
@@ -172,7 +173,7 @@ a:hover {
   inset-inline-start: 1rem;
   top: -4rem;
   background: var(--canvas);
-  padding: 0.5rem 1rem;
+  padding: 8px 16px;
   z-index: 10;
 }
 

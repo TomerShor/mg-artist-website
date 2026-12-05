@@ -191,7 +191,7 @@ const { paintings } = Astro.props;
     display: grid;
     grid-template-columns: minmax(16rem, 5fr) minmax(0, 7fr);
     align-items: end;
-    gap: 2rem clamp(2rem, 6vw, 6rem);
+    gap: 32px clamp(32px, 6vw, 96px);
     min-height: calc(100svh - 7rem);
     padding-block: clamp(1rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem);
   }
@@ -201,10 +201,10 @@ const { paintings } = Astro.props;
     font-variation-settings: 'wdth' 72;
     font-weight: 380;
     font-size: var(--step-4);
-    line-height: 1;
-    letter-spacing: -0.01em;
+    line-height: 1.18;
+    letter-spacing: 0;
     max-width: 7ch;
-    margin-bottom: clamp(2rem, 6vw, 4.5rem);
+    margin-bottom: clamp(32px, 6vw, 72px);
   }
 
   .captions {
@@ -231,8 +231,8 @@ const { paintings } = Astro.props;
   .controls {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
-    margin-top: 1.25rem;
+    gap: 8px;
+    margin-top: 20px;
   }
 
   .controls[hidden],
@@ -249,8 +249,9 @@ const { paintings } = Astro.props;
     color: var(--ink);
     background: transparent;
     border: 1px solid var(--pencil);
-    border-radius: 50%;
+    border-radius: 8px;
     cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
   }
 
   .controls button:hover {
@@ -279,14 +280,14 @@ const { paintings } = Astro.props;
   }
 
   .counter {
-    margin-inline-start: 0.75rem;
+    margin-inline-start: 12px;
     font-size: var(--step--1);
     color: var(--graphite);
     font-variant-numeric: tabular-nums;
   }
 
   .more {
-    margin: 1.75rem 0 0;
+    margin: 24px 0 0;
     font-size: 1rem;
     font-weight: 500;
   }
@@ -359,7 +360,7 @@ const { paintings } = Astro.props;
     }
 
     .hero-text :global(h1) {
-      margin-bottom: 1.5rem;
+      margin-bottom: 24px;
     }
   }
 </style>

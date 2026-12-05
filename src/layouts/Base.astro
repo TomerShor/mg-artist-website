@@ -85,7 +85,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
   nav {
     display: flex;
-    gap: clamp(1.25rem, 3vw, 2.5rem);
+    gap: clamp(20px, 3vw, 40px);
     font-size: 1rem;
     font-weight: 500;
   }
@@ -95,6 +95,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     text-decoration: none;
     padding-block: 0.5rem;
     background: linear-gradient(currentColor, currentColor) no-repeat bottom right / 0 1px;
+    transition: background-size 160ms ease;
   }
 
   nav a:hover,
