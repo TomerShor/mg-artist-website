@@ -13,8 +13,6 @@ const paintings = defineCollection({
       width: z.number().positive(),
       height: z.number().positive(),
       status: z.enum(['available', 'sold', 'not-for-sale']).default('available'),
-      /** Show this painting on the home page wall. */
-      featured: z.boolean().default(false),
       /** Lower numbers come first. */
       order: z.number().default(100),
       image: image(),

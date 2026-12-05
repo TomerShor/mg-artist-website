@@ -1,0 +1,26 @@
+---
+/** A one-metre rule drawn at the same scale as the paintings around it (uses the inherited --cm). */
+---
+
+<div class="scale" role="img" aria-label="קנה מידה: הקו מייצג מטר אחד">
+  <span class="rule"></span>
+  <span class="text" aria-hidden="true">1 מ׳</span>
+</div>
+
+<style>
+  .scale {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--step--1);
+    color: var(--graphite);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rule {
+    width: calc(100 * var(--cm));
+    height: 0.5rem;
+    border-inline: 1px solid currentColor;
+    background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  }
+</style>

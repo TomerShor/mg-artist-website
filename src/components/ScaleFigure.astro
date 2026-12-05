@@ -1,0 +1,66 @@
+---
+import { getImage } from 'astro:assets';
+import type { Painting } from '../paintings';
+
+interface Props {
+  painting: Painting;
+}
+
+const { width, height, image } = Astro.props.painting.data;
+const PERSON = 170;
+const HANG_CENTRE = 150;
+const GAP = 40;
+const FIGURE_W = 44;
+const floor = Math.max(PERSON, HANG_CENTRE + height / 2) + 6;
+const viewW = FIGURE_W + GAP + width;
+const top = floor - HANG_CENTRE - height / 2;
+const head = floor - PERSON;
+const thumb = await getImage({ src: image, width: 400 });
+---
+
+<figure class="scale-figure">
+  <svg
+    viewBox={`0 0 ${viewW} ${floor + 1}`}
+    style={`--view-w: ${viewW}`}
+    role="img"
+    aria-label={`הציור, ${height} על ${width} ס״מ, תלוי על קיר לצד אדם בגובה 170 ס״מ`}
+  >
+    <g class="person">
+      <circle cx={FIGURE_W / 2} cy={head + 11} r="11"></circle>
+      <rect x="0" y={head + 26} width={FIGURE_W} height="66" rx="14"></rect>
+      <rect x="5" y={head + 80} width="15" height={floor - head - 80} rx="4"></rect>
+      <rect x={FIGURE_W - 20} y={head + 80} width="15" height={floor - head - 80} rx="4"></rect>
+    </g>
+    <image href={thumb.src} x={FIGURE_W + GAP} y={top} width={width} height={height} preserveAspectRatio="none"
+    ></image>
+    <line class="floor" x1="0" x2={viewW} y1={floor} y2={floor}></line>
+  </svg>
+  <figcaption>לצד אדם בגובה 1.70 מ׳</figcaption>
+</figure>
+
+<style>
+  .scale-figure {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--graphite);
+  }
+
+  svg {
+    display: block;
+    width: calc(var(--view-w) * 1.35px);
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+    margin-bottom: 0.5rem;
+  }
+
+  .person {
+    fill: var(--pencil);
+  }
+
+  .floor {
+    stroke: var(--graphite);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+</style>

@@ -1,39 +1,81 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hang from '../components/Hang.astro';
+import Hero from '../components/Hero.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { getPaintings } from '../paintings';
-import { site, url } from '../site';
+import { site } from '../site';
 
 const paintings = await getPaintings();
-const featured = paintings.filter((p) => p.data.featured);
 ---
 
 <Base>
-  <h1 class="visually-hidden">{site.artist}, ציורי שמן מופשטים</h1>
-
-  <section id="gallery" aria-label="ציורים נבחרים">
-    <Hang paintings={featured}>
-      מוצגים בגדלים היחסיים שלהם. <a href={url('/gallery')}>לכל {paintings.length} הציורים</a>
-    </Hang>
-  </section>
+  <Hero paintings={paintings}>
+    <h1><span class="visually-hidden">{site.artist} – </span>{site.tagline}</h1>
+  </Hero>
 
   <section id="about" class="about wrap" aria-labelledby="about-title">
     <h2 id="about-title" class="section-title">אודות</h2>
-    <p class="statement">
-      אני מתחילה בלי תוכנית. הצבע נמרח, נגרד, ונמרח שוב, עד שהציור מראה לי לאן הוא רוצה ללכת.
-    </p>
+    <p class="statement">מיכל גולדברג<br />בין צבע, חומר ונפש</p>
     <div class="bio">
       <p>
-        {site.artist} היא ציירת שעובדת בצבעי שמן על בד. ציוריה המופשטים נבנים בשכבות רבות, דקות
-        ועבות, בעזרת מכחולים, סכיני פלטה וסמרטוטים, כך שצבעים מוקדמים נשקפים מבעד לפני השטח של
-        העבודה הגמורה.
+        מיכל גולדברג היא ציירת, אמנית ישראלית, פסיכותרפיסטית ומטפלת באמנות חזותית, תושבת יהוד.
+        יצירתה משלבת ציור מופשט, צבעוניות עשירה, קומפוזיציה ועבודה בחומר, לצד התבוננות בעולם הרגש
+        ובנפש האדם.
       </p>
       <p>
-        היא שואבת השראה מנוף, מאור ומזיכרון, ולא ממקום אחד מסוים, ולעיתים קרובות עובדת על כמה בדים
-        במקביל לאורך חודשים.
+        במהלך דרכה האמנותית הציגה מיכל בתערוכות יחיד ובתערוכות קבוצתיות בארץ ובעולם, ויצירותיה
+        השתלבו באוספי אמנות שונים.
       </p>
-      <p>ניתן לבקר בסטודיו בתיאום מראש.</p>
+      <p>
+        את השכלתה האמנותית רכשה במכון אבני לאמנות, בסמינר הקיבוצים ובמסגרת לימודים אצל האמנית דליה
+        שרון. במהלך השנים גיבשה שפה אמנותית אישית.
+      </p>
+
+      <h3>היצירה והשפה האמנותית</h3>
+      <p>
+        מיכל מציירת בצבעי אקריליק על בד קנבס. עבודותיה מתאפיינות בשילוב בין חופש יצירתי למבניות
+        גיאומטרית, בין צבעוניות עזה לאיזון והרמוניה. המפגש בין צבע, צורה, חומר ומרקם יוצר עולם
+        חזותי עשיר, המאפשר לכל מתבונן למצוא ביצירה משמעות ופרשנות אישית.
+      </p>
+      <p>
+        לצד הציור המופשט, מיכל משלבת בעבודותיה טכניקות של עבודה בחומר ובעיסת נייר, היוצרות שכבות,
+        עומק ותבליטים. השימוש בחומרים ובמרקמים מעניק לעבודות ממד נוסף, החורג מגבולותיו של הציור
+        הדו־ממדי ויוצר מפגש בין ציור לפיסול.
+      </p>
+      <p>
+        הצבע ביצירותיה אינו משמש רק אמצעי חזותי, אלא גם כלי לביטוי רגשי. מערכות היחסים בין גוונים,
+        קווים וצורות יוצרות תחושות של תנועה, אנרגיה, עומק וחיוניות.
+      </p>
+
+      <h3>בין עולם האמנות לעולם הטיפול</h3>
+      <p>
+        לאחר שנים של פעילות אמנותית אינטנסיבית והצגת יצירותיה בתערוכות רבות בארץ ובעולם, פנתה מיכל
+        לפרק נוסף בחייה המקצועיים. בתקופה זו צמצמה את פעילותה בתחום הציור, והקדישה חלק ניכר מזמנה
+        ללימודים ולהתפתחות מקצועית בעולם הטיפול. במהלך שנים אלו רכשה השכלה נרחבת בתחומי הטיפול
+        הנפשי, הפסיכותרפיה והטיפול באמצעות אמנות.
+      </p>
+      <p>
+        המפגש בין שני העולמות – עולם היצירה ועולם הטיפול – מהווה רובד נוסף בזהותה האמנותית ומעניק
+        ליצירתה נקודת מבט ייחודית ובשלה.
+      </p>
+
+      <h3>תערוכות בארץ ובעולם</h3>
+      <p>במהלך שנות פעילותה הציגה מיכל בגלריות ובחללי אמנות בישראל ובמסגרות בינלאומיות.</p>
+      <p>בין התערוכות שבהן השתתפה:</p>
+      <ul class="shows">
+        <li><span class="year">2004</span> <span>"מבנהזיס", גלריה על האגם, רעננה.</span></li>
+        <li><span class="year">2005</span> <span>"הטבע הכפול של הציור", גלריית עין הוד.</span></li>
+        <li><span class="year">2005</span> <span>פסטיבל האמנות "פמינה", מרכז הקונגרסים, חיפה.</span></li>
+        <li><span class="year">2005</span> <span>תערוכה קבוצתית בינלאומית במסגרת הביאנלה בוונציה, איטליה.</span></li>
+        <li><span class="year">2006</span> <span>"מיכלים של רוח", מקסיקו סיטי, מקסיקו.</span></li>
+        <li><span class="year">2007</span> <span>"חתום בצבע", נמל תל אביב.</span></li>
+        <li><span class="year">2008</span> <span>"אורבאניות מופשטת", גלריה פרימה, תל אביב.</span></li>
+        <li><span class="year">2009</span> <span>"משחקי צבע", המשכן לאמנויות הבמה – בית האופרה, תל אביב.</span></li>
+        <li><span class="year">2011</span> <span>"סיפור בתבליט וצבע", גלריה אגוזי, תל אביב.</span></li>
+      </ul>
+      <p>
+        פעילותה האמנותית זכתה לאורך השנים לחשיפה בעיתונות הישראלית ובפרסומי אמנות, אדריכלות ועיצוב.
+      </p>
     </div>
   </section>
 
@@ -45,7 +87,7 @@ const featured = paintings.filter((p) => p.data.featured);
       </p>
       <p>
         אפשר גם לכתוב לי למייל <a href={`mailto:${site.email}`} dir="ltr">{site.email}</a>
-        {site.instagram && <> או למצוא אותי ב<a href={site.instagram}>אינסטגרם</a></>}.
+        {site.instagram && <> או למצוא אותי ב<a href={site.instagram} target="_blank" rel="noopener">אינסטגרם</a> (<span dir="ltr">{site.instagramHandle}</span>)</>}.
       </p>
     </div>
     <ContactForm paintings={paintings} />
@@ -60,38 +102,85 @@ const featured = paintings.filter((p) => p.data.featured);
   .about,
   .contact {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1rem clamp(2rem, 6vw, 6rem);
-    padding-block: clamp(4rem, 10vw, 8rem) 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(5rem, 12vw, 9rem) 0;
   }
 
-  .about .section-title {
-    grid-column: 1 / -1;
+  .about {
+    grid-template-rows: auto 1fr;
   }
 
   .statement {
+    grid-column: 1;
     font-family: var(--serif);
-    font-size: var(--step-2);
-    line-height: 1.3;
-    max-width: 22ch;
-    text-wrap: balance;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--graphite);
   }
 
   .bio {
-    font-family: var(--serif);
-    font-size: 1.1875rem;
-    line-height: 1.6;
+    grid-column: 2;
+    grid-row: 1 / span 2;
     max-width: var(--measure);
   }
 
-  .contact-intro {
-    max-width: 28rem;
+  .bio > p:first-child {
+    font-family: var(--serif);
+    font-size: var(--step-2);
+    line-height: 1.45;
+    margin-bottom: 1.5em;
   }
 
-  @media (max-width: 48rem) {
+  .bio h3 {
+    font-family: var(--serif);
+    font-variation-settings: 'wdth' 80;
+    font-weight: 450;
+    font-size: var(--step-2);
+    margin-block: 3rem 0.75rem;
+  }
+
+  .shows {
+    list-style: none;
+    margin: 0 0 1.5em;
+    padding: 0;
+    border-top: 1px solid var(--pencil);
+  }
+
+  .shows li {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--pencil);
+  }
+
+  .year {
+    color: var(--graphite);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .contact-intro {
+    max-width: 24rem;
+  }
+
+  .contact-intro .section-title {
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 56rem) {
     .about,
     .contact {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about {
+      grid-template-rows: none;
+    }
+
+    .bio {
+      grid-column: 1;
+      grid-row: auto;
     }
   }
 </style>

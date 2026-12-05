@@ -2,9 +2,9 @@
 
 A static Hebrew (right-to-left) website that shows Michal Goldberg's abstract oil paintings and collects inquiries from buyers. It does not sell anything directly.
 
-- **Home** (`/`): one page with selected paintings on a slowly turning drum, shown at their real relative sizes, then About and Contact. It turns by itself, pauses on hover, focus or the pause button, and can be dragged, swiped, clicked or moved with the arrow keys. With fewer than three featured paintings, or without JavaScript, it is a plain scrolling wall instead.
-- **Gallery** (`/gallery`): every painting with full details (year, medium, size in cm, availability) and an Available/Sold filter.
-- **Painting pages** (`/works/<name>`): a large image, details, notes, and an "Ask about this painting" button that opens the contact form with that painting selected.
+- **Home** (`/`): every painting in turn beside the tagline, each uncovered by a single palette-knife sweep, then About and Contact. It changes every few seconds, pauses on hover, focus or the pause button, and has previous/next buttons. Visitors who turn off animations get the buttons only.
+- **Gallery** (`/gallery`): every painting in an aligned grid, all drawn at the same scale with a one-metre scale bar so their sizes can be compared, with full details (year, medium, size in cm, availability) and an Available/Sold filter.
+- **Painting pages** (`/works/<name>`): a large image, details, a to-scale drawing of the painting on a wall next to a 1.70 m figure, notes, and an "Ask about this painting" button that opens the contact form with that painting selected.
 
 Built with [Astro](https://astro.build). The site is plain HTML and CSS plus a little JavaScript, and is hosted for free on GitHub Pages.
 
@@ -31,8 +31,7 @@ npm run build    # type-checks and builds the site into dist/
    width: 100                   # canvas width in cm
    height: 80                   # canvas height in cm
    status: available            # available | sold | not-for-sale
-   featured: true               # show on the home page wall
-   order: 1                     # lower numbers appear first
+   order: 1                     # lower numbers appear first, on the home page and in the gallery
    image: ../../assets/paintings/blue-field.jpg
    alt: שכבות של כחול עמוק עם קו כתום דק לרוחב השליש התחתון.
    ---
@@ -43,7 +42,7 @@ To mark a painting as sold, change `status` to `sold`. It gets a red dot, as in 
 
 ## Change the text
 
-- Artist name, email, Instagram link and the contact-form key: `src/site.ts`
+- Artist name, tagline (the home page headline), email, Instagram link and the contact-form key: `src/site.ts`
 - About and Contact text: `src/pages/index.astro`
 - Logo in the header: `src/assets/logo.png` (a transparent-background copy of `src/assets/logo-original.jpeg`)
 - Painting titles, medium and `alt` descriptions are written in Hebrew in each painting's file.

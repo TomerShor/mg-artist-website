@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import WallLabel from './WallLabel.astro';
+import ScaleBar from './ScaleBar.astro';
+import { url } from '../site';
+import type { Painting } from '../paintings';
+
+interface Props {
+  paintings: Painting[];
+  /** Pixels per centimetre on a wide screen. Narrow screens shrink it so the widest canvas still fits. */
+  scale?: number;
+  detailed?: boolean;
+  headingLevel?: 'h2' | 'h3' | 'p';
+  label: string;
+}
+
+const { paintings, scale = 2.2, detailed = false, headingLevel = 'p', label } = Astro.props;
+const widest = Math.max(...paintings.map((p) => p.data.width));
+const tallest = Math.max(...paintings.map((p) => p.data.height));
+---
+
+<div class="wall" style={`--scale: ${scale}; --widest: ${widest}; --tallest: ${tallest}`}>
+  <div class="wall-head">
+    <slot />
+    <ScaleBar />
+  </div>
+  <ul class="hang" aria-label={label}>
+    {
+      paintings.map((painting) => {
+        const { width, height, image, alt, status } = painting.data;
+        const displayWidth = Math.round(width * scale);
+        return (
+          <li data-status={status} style={`--w: ${width}; --h: ${height}`}>
+            <a href={url(`/works/${painting.id}`)}>
+              <div class="cell">
+                <Image
+                  class="canvas"
+                  src={image}
+                  alt={alt}
+                  width={displayWidth * 2}
+                  widths={[displayWidth, displayWidth * 2]}
+                  sizes={`${displayWidth}px`}
+                />
+              </div>
+              <WallLabel painting={painting} detailed={detailed} headingLevel={headingLevel} />
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .wall {
+    /* Same scale for every canvas, capped so the widest one fits a phone screen. */
+    --cm: min(calc(var(--scale) * 1px), calc((100vw - 2 * var(--gutter)) / var(--widest)));
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .wall-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  /* Every cell fits the largest canvas, so rows and columns line up while sizes stay comparable. */
+  .hang {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--widest) * var(--cm)), 1fr));
+    gap: clamp(3rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 3rem);
+  }
+
+  li[hidden] {
+    display: none;
+  }
+
+  a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .cell {
+    display: flex;
+    align-items: flex-end;
+    height: calc(var(--tallest) * var(--cm));
+    margin-bottom: 1rem;
+  }
+
+  .cell :global(img) {
+    width: calc(var(--w) * var(--cm));
+    max-width: none;
+    aspect-ratio: var(--w) / var(--h);
+    object-fit: cover;
+  }
+
+  a:hover :global(.title) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 40rem) {
+    /* On a phone each painting gets its own row, so there is nothing to line up with. */
+    .cell {
+      height: auto;
+    }
+  }
+</style>
